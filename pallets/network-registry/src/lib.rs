@@ -71,7 +71,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -89,7 +89,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -108,7 +108,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -126,7 +126,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -144,7 +144,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -174,7 +174,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -214,7 +214,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -235,7 +235,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -253,7 +253,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -272,7 +272,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEq,
         Eq,
-        RuntimeDebug,
+        Debug,
         TypeInfo,
         MaxEncodedLen,
     )]
@@ -296,7 +296,7 @@ pub mod pallet {
         DecodeWithMemTracking,
         PartialEqNoBound,
         EqNoBound,
-        RuntimeDebugNoBound,
+        DebugNoBound,
         TypeInfo,
         MaxEncodedLen,
     )]
