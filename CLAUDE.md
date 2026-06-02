@@ -52,6 +52,59 @@ polkadot-omni-node --collator \
 cargo build --release -p parachain-template-runtime
 ```
 
+## Benchmarking (Weight Generation)
+
+Follows the official Polkadot SDK flow (see the
+[Benchmark Your Pallet tutorial](https://docs.polkadot.com/tutorials/polkadot-sdk/parachains/zero-to-hero/pallet-benchmarking/)).
+Registered pallets live in `runtime/src/benchmarks.rs` (`define_benchmarks!`), currently including
+`pallet_network_registry`. The benchmark code itself is in each pallet's `src/benchmarking.rs`
+(gated behind `#[cfg(feature = "runtime-benchmarks")]`).
+
+**Tooling:** the official benchmark tool is `frame-omni-bencher` (not `polkadot-omni-node`):
+```bash
+cargo install frame-omni-bencher --locked
+```
+
+### 1. Build the benchmarking runtime
+```bash
+SKIP_PALLET_REVIVE_FIXTURES=1 cargo build --release \
+  -p parachain-template-runtime --features runtime-benchmarks
+```
+
+> **On `SKIP_PALLET_REVIVE_FIXTURES`:** the official docs build with a plain
+> `cargo build --release --features runtime-benchmarks` and require no Solidity toolchain. Our
+> build transitively pulls `pallet-revive-fixtures` (via the `polkadot-sdk/runtime-benchmarks`
+> umbrella feature), whose build script invokes `solc` + `resolc`. RakshaGrid ships **no**
+> `pallet-revive` (D-002: FRAME pallets, no contracts), so those fixtures are never benchmarked —
+> `SKIP_PALLET_REVIVE_FIXTURES=1` is that dependency's own built-in bypass. **Do not install
+> solc/resolc**; there is no benchmark here that needs them.
+
+### 2. Generate weights for pallet-network-registry
+Benchmarks run against the compiled WASM (note: plain `.wasm`, not `.compact.compressed.wasm`).
+
+**Always pass `--template .maintain/frame-umbrella-weight-template.hbs`.** Our pallets use the
+`frame` **umbrella** crate, so `weights.rs` must `use frame::weights_prelude::*` and define the
+`WeightInfo` trait + `SubstrateWeight<T>` + `impl WeightInfo for ()` itself. The default
+(non-umbrella) template emits `use frame_support::…` and a bare `WeightInfo` struct instead —
+which does **not** compile here and silently drops the trait `lib.rs`/runtime/mock depend on.
+
+```bash
+frame-omni-bencher v1 benchmark pallet \
+  --runtime ./target/release/wbuild/parachain-template-runtime/parachain_template_runtime.wasm \
+  --pallet pallet_network_registry \
+  --extrinsic '' \
+  --steps 50 --repeat 20 \
+  --template .maintain/frame-umbrella-weight-template.hbs \
+  --output pallets/network-registry/src/weights.rs
+```
+
+`.maintain/frame-umbrella-weight-template.hbs` is vendored from polkadot-sdk
+(`substrate/.maintain/`, tag `polkadot-stable2603-3`).
+
+Weights for `pallet-network-registry` were generated 2026-06-02 on a Mac mini (arm64). Re-run on
+the target reference hardware before mainnet, and after any change to the pallet's storage layout
+or extrinsic logic.
+
 ## Generating the Chain Spec
 ```bash
 # 1. Build plain spec (outputs to chain_spec.json, then move to specs/paseo/)
