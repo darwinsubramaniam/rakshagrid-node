@@ -341,8 +341,25 @@ impl pallet_collator_selection::Config for Runtime {
 	type WeightInfo = ();
 }
 
-/// Configure the pallet template in pallets/template.
-impl pallet_parachain_template::Config for Runtime {
+parameter_types! {
+	/// Max length of a network's human-readable name.
+	pub const NetworkRegistryMaxNameLen: u32 = 64;
+	/// Max length of a network's metadata URI.
+	pub const NetworkRegistryMaxMetadataUriLen: u32 = 256;
+	/// Default deprecation grace window: 7 days.
+	pub const NetworkRegistryDefaultGracePeriod: BlockNumber = 7 * 24 * HOURS;
+}
+
+/// Configure the RakshaGrid network registry (`pallets/network-registry`).
+///
+/// `RegistryOrigin` is wired to Sudo/Root for the bootstrap phase; at governance handover it is
+/// repointed to a governance track and `pallet-sudo` is removed — no pallet change required.
+impl pallet_network_registry::Config for Runtime {
 	type RuntimeEvent = RuntimeEvent;
-	type WeightInfo = pallet_parachain_template::weights::SubstrateWeight<Runtime>;
+	type RegistryOrigin = EnsureRoot<AccountId>;
+	type Balance = Balance;
+	type MaxNameLen = NetworkRegistryMaxNameLen;
+	type MaxMetadataUriLen = NetworkRegistryMaxMetadataUriLen;
+	type DefaultGracePeriod = NetworkRegistryDefaultGracePeriod;
+	type WeightInfo = pallet_network_registry::weights::SubstrateWeight<Runtime>;
 }

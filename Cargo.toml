@@ -6,8 +6,11 @@ repository = "https://github.com/paritytech/polkadot-sdk-parachain-template.git"
 edition = "2021"
 
 [workspace]
-default-members = ["pallets/template", "runtime"]
-members = ["node", "pallets/template", "runtime"]
+default-members = ["runtime"]
+# Note: `pallets/template` is intentionally kept on disk but excluded from the workspace and the
+# runtime. It is the upstream FRAME example, retained for reference only.
+members = ["node", "pallets/network-registry", "runtime"]
+exclude = ["pallets/template"]
 resolver = "2"
 
 
@@ -51,7 +54,7 @@ zero-prefixed-literal = { level = "allow", priority = 2 }            # 00_1000_0
 
 [workspace.dependencies]
 parachain-template-runtime = { path = "./runtime", default-features = false }
-pallet-parachain-template = { path = "./pallets/template", default-features = false }
+pallet-network-registry = { path = "./pallets/network-registry", default-features = false }
 clap = { version = "4.5.13" }
 codec = { version = "3.7.5", default-features = false, package = "parity-scale-codec" }
 color-print = { version = "0.3.4" }

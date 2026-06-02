@@ -20,6 +20,9 @@ const SAFE_XCM_VERSION: u32 = xcm::prelude::XCM_VERSION;
 #[docify::export_content]
 pub const PARACHAIN_ID: u32 = 1000;
 
+/// Parachain id for RakshaGrid on Paseo testnet.
+pub const RAKSHAGRID_PARA_ID: u32 = 5201;
+
 /// Generate the session keys from individual elements.
 ///
 /// The input must be a tuple of individual keys (a single arg for now since we have just one key).
@@ -89,11 +92,25 @@ fn development_config_genesis() -> Value {
 	)
 }
 
+fn rakshagrid_genesis() -> Value {
+	testnet_genesis(
+		// initial collators.
+		vec![
+			(Sr25519Keyring::Alice.to_account_id(), Sr25519Keyring::Alice.public().into()),
+			(Sr25519Keyring::Bob.to_account_id(), Sr25519Keyring::Bob.public().into()),
+		],
+		Sr25519Keyring::well_known().map(|k| k.to_account_id()).collect(),
+		Sr25519Keyring::Alice.to_account_id(),
+		RAKSHAGRID_PARA_ID.into(),
+	)
+}
+
 /// Provides the JSON representation of predefined genesis config for given `id`.
 pub fn get_preset(id: &PresetId) -> Option<vec::Vec<u8>> {
 	let patch = match id.as_ref() {
 		sp_genesis_builder::LOCAL_TESTNET_RUNTIME_PRESET => local_testnet_genesis(),
 		sp_genesis_builder::DEV_RUNTIME_PRESET => development_config_genesis(),
+		"rakshagrid" => rakshagrid_genesis(),
 		_ => return None,
 	};
 	Some(
@@ -108,5 +125,6 @@ pub fn preset_names() -> Vec<PresetId> {
 	vec![
 		PresetId::from(sp_genesis_builder::DEV_RUNTIME_PRESET),
 		PresetId::from(sp_genesis_builder::LOCAL_TESTNET_RUNTIME_PRESET),
+		PresetId::from("rakshagrid"),
 	]
 }
